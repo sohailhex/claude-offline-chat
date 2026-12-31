@@ -1,4 +1,4 @@
 node_modules/
 release/
 android/
-test/sample.zip
+test/*.zip

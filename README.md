@@ -11,6 +11,11 @@ If you get several ZIP files, select them all. To update, export and import agai
 Unzip `Chat Shelf-1.0.0-win.zip` and run `Chat Shelf.exe`. The app is not signed, so Windows
 may show a warning: More info > Run anyway.
 
+## More than one account
+Export from each account and import every ZIP (one by one or together). Chats and projects
+are kept apart by account. Use the list above the search box to switch, and the pencil
+button to give an account your own name. Import as many accounts as you like.
+
 ## Sync to phone (one time)
 1. Import your export in the Windows app.
 2. Connect the phone and computer to the same Wi-Fi.

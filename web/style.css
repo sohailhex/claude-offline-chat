@@ -56,3 +56,5 @@ mark{background:#ffe27a;color:#000}
 .qr{width:320px;max-width:100%;border-radius:8px}
 .camera{width:100%;max-height:55vh;background:#000;border-radius:12px;margin-bottom:10px}
 .center input{width:100%;padding:8px;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#accountBar{display:flex;gap:6px}
+#account{flex:1;min-width:0}

@@ -22,8 +22,22 @@ with sync_playwright() as p:
     g.set_viewport_size({'width':390,'height':780}); g.click('#menu'); g.locator('#nav').get_by_text('Offline reader idea').click()
     g.wait_for_timeout(300); g.screenshot(path=str(root/'release'/'mobile.png'))
     # phone sync: fake the native platform, fetch from the real one-time server, save into a fresh database
+    g.set_viewport_size({'width':1200,'height':750})
+    g.set_input_files('#file',str(root/'test'/'sample2.zip'))
+    g.get_by_text('from second@example.com').wait_for()
+    nav=g.locator('#nav')
+    assert nav.get_by_text('Second account chat').count()==1 and nav.get_by_text('Offline reader idea').count()==0
+    assert nav.get_by_text('▤ Application').count()==0
+    g.select_option('#account','u1')
+    assert nav.get_by_text('Offline reader idea').count()==1 and nav.get_by_text('Second account chat').count()==0
+    g.click('#rename'); g.fill('#view input','Personal'); g.click('#view .primary')
+    g.locator('#account option',has_text='Personal').wait_for(state='attached')
+    g.set_input_files('#file',str(root/'test'/'sample.zip')); g.get_by_text('from Personal').wait_for()
+    g.set_input_files('#file',[str(root/'test'/'sample.zip'),str(root/'test'/'sample2.zip')]); g.get_by_text('from 2 accounts').wait_for()
+    assert g.evaluate('chats.length')==3 and g.evaluate('accounts.length')==2
+    g.screenshot(path=str(root/'release'/'accounts.png'))
     data=io.BytesIO()
-    with zipfile.ZipFile(data,'w') as z: z.writestr('data.json',json.dumps({'chats':g.evaluate('chats'),'projects':g.evaluate('projects')}))
+    with zipfile.ZipFile(data,'w') as z: z.writestr('data.json',json.dumps({'chats':g.evaluate('chats'),'projects':g.evaluate('projects'),'accounts':g.evaluate('accounts')}))
     srv=subprocess.Popen(['node',str(root/'test'/'sync_server.js')],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
     srv.stdin.write(data.getvalue()); srv.stdin.close(); link=srv.stdout.readline().decode().strip()
     web=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root/'web')))
@@ -33,8 +47,8 @@ with sync_playwright() as p:
     m.add_init_script('window.Capacitor={isNativePlatform:()=>true}')
     m.goto(f'http://127.0.0.1:{web.server_port}/index.html')
     m.click('#menu'); m.click('#syncBtn'); m.fill('.center input',link); m.get_by_text('Use link').click()
-    m.get_by_text('Synced 2 chats and 1 projects').wait_for()
-    m.reload(); assert m.evaluate('chats.length')==2
+    m.get_by_text('Synced 3 chats and 2 projects from 2 account(s)').wait_for()
+    m.reload(); assert m.evaluate('chats.length')==3 and m.evaluate('accounts.length')==2
     assert srv.stdout.readline().strip()==b'sent'; srv.wait(5)
     web.shutdown(); ph.close()
     assert not errors, errors

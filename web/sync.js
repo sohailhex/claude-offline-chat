@@ -28,7 +28,7 @@ async function sendToPhone() {
   try {
     toast('Preparing…', true);
     const zip = new JSZip();
-    zip.file('data.json', JSON.stringify({ chats, projects }));
+    zip.file('data.json', JSON.stringify({ chats, projects, accounts }));
     const data = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
     const { qr, link } = await window.desktop.startSync(data);
     toast('Ready. The code works once, for 5 minutes.');
@@ -67,11 +67,9 @@ async function receive(link) {
     const key = await crypto.subtle.importKey('raw', bytes(q.get('k').replace(/-/g, '+').replace(/_/g, '/')), 'AES-GCM', false, ['decrypt']);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12));
     const data = JSON.parse(await (await JSZip.loadAsync(plain)).file('data.json').async('string'));
-    await save('chats', data.chats);
-    await save('projects', data.projects);
-    await load();
-    show({ type: 'home' });
-    toast(`Synced ${data.chats.length} chats and ${data.projects.length} projects. They are now saved on this phone.`);
+    await merge({ ...data, accounts: data.accounts || [] });
+    selectAccount('');
+    toast(`Synced ${data.chats.length} chats and ${data.projects.length} projects from ${(data.accounts || []).length} account(s). They are now saved on this phone.`);
   } catch (e) { console.error(e); toast('Sync failed: ' + e.message); }
 }
 
