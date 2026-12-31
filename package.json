@@ -1,0 +1,43 @@
+{
+  "name": "chat-shelf",
+  "version": "1.0.0",
+  "description": "Offline reader for your exported Claude chats",
+  "author": "Sohail",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "single": "node scripts/single.js",
+    "dist:win": "electron-builder --win --x64",
+    "android:init": "cap add android && node scripts/android.js && cap sync android",
+    "test": "npm run single && python test/test.py"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "dompurify": "^3.5.3",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "jsqr": "^1.4.0",
+    "jszip": "^3.10.2",
+    "marked": "^18.4.5"
+  },
+  "build": {
+    "appId": "com.sohail.chatshelf",
+    "productName": "Chat Shelf",
+    "files": [
+      "electron/**",
+      "web/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "zip",
+      "signAndEditExecutable": false
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,1 @@
+{ "appId": "com.sohail.chatshelf", "appName": "Chat Shelf", "webDir": "web", "plugins": { "CapacitorHttp": { "enabled": true } } }

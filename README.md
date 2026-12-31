@@ -1,1 +1,29 @@
-# claude-offline-chat
+# Chat Shelf
+Offline reader for your exported Claude chats. It is not made by or connected to Anthropic.
+
+## Get your chats
+1. On claude.ai (web) or Claude Desktop: Settings > Privacy > Export data.
+2. Download the ZIP from the email link (it expires in 24 hours).
+3. In Chat Shelf press "Import export file". Do not unzip it first.
+If you get several ZIP files, select them all. To update, export and import again.
+
+## Windows
+Unzip `Chat Shelf-1.0.0-win.zip` and run `Chat Shelf.exe`. The app is not signed, so Windows
+may show a warning: More info > Run anyway.
+
+## Sync to phone (one time)
+1. Import your export in the Windows app.
+2. Connect the phone and computer to the same Wi-Fi.
+3. Computer: press "Sync to phone". If Windows Firewall asks, allow private networks.
+4. Phone: press "Sync from computer (QR)" and scan the code.
+The chats are saved in the phone's own database and work offline. The data is encrypted
+with a key inside the QR code. The code works once and expires after 5 minutes.
+To get newer chats, import on the computer and sync again.
+
+## Downloads (built by GitHub)
+Open the Actions tab, open the latest "Build apps" run, and download `chat-shelf-windows`
+and `chat-shelf-android` (you must be signed in to GitHub). Unzip and install `app-debug.apk`.
+Each new debug build has a new signature, so uninstall the old app first, then sync again.
+
+## Run from source
+`npm ci` then `npm start`. Test: `npm test` (needs Python Playwright).
