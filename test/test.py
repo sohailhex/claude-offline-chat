@@ -11,13 +11,16 @@ with sync_playwright() as p:
     g.on('pageerror',lambda e:errors.append(str(e))); g.on('dialog',lambda d:errors.append('dialog'))
     g.goto((root/'release'/'Chat Shelf.html').as_uri())
     g.set_input_files('#file',str(root/'test'/'sample.zip'))
-    g.get_by_text('Imported 2 chats and 1 projects').wait_for()
+    g.get_by_text('Imported 3 chats and 2 projects').wait_for()
     g.locator('#nav').get_by_text('Offline reader idea').click()
     assert g.locator('.msg').count()==2 and g.locator('pre .copy').count()==1 and g.locator('#view img').count()==0
     g.screenshot(path=str(root/'release'/'desktop.png'))
     g.fill('#search','آزمائش'); assert g.locator('#nav .row').count()==1
     g.fill('#search','')
     g.locator('#nav').get_by_text('▤ Application').click(); assert g.get_by_text('Chats (1)').is_visible()
+    g.locator('#nav').get_by_text('▤ Learning').click(); assert g.locator('#view').get_by_text('Guessed chat').is_visible()
+    g.get_by_text('Add chats to this project').click(); g.locator('.pick',has_text='اردو').locator('input').check(); g.get_by_text('Add selected').click()
+    g.get_by_text('Chats (2)').wait_for()
     g.reload(); g.locator('#nav').get_by_text('Offline reader idea').wait_for()
     g.set_viewport_size({'width':390,'height':780}); g.click('#menu'); g.locator('#nav').get_by_text('Offline reader idea').click()
     g.wait_for_timeout(300); g.screenshot(path=str(root/'release'/'mobile.png'))
@@ -34,7 +37,7 @@ with sync_playwright() as p:
     g.locator('#account option',has_text='Personal').wait_for(state='attached')
     g.set_input_files('#file',str(root/'test'/'sample.zip')); g.get_by_text('from Personal').wait_for()
     g.set_input_files('#file',[str(root/'test'/'sample.zip'),str(root/'test'/'sample2.zip')]); g.get_by_text('from 2 accounts').wait_for()
-    assert g.evaluate('chats.length')==3 and g.evaluate('accounts.length')==2
+    assert g.evaluate('chats.length')==4 and g.evaluate('accounts.length')==2
     g.screenshot(path=str(root/'release'/'accounts.png'))
     (root/'release'/'manifest.json').write_text(json.dumps({'files':[{'url':'https://example.com/a.zip'}]}))
     g.set_input_files('#file',str(root/'release'/'manifest.json')); g.get_by_text('Download file 1').wait_for()
@@ -52,8 +55,8 @@ with sync_playwright() as p:
     m.add_init_script('window.Capacitor={isNativePlatform:()=>true}')
     m.goto(f'http://127.0.0.1:{web.server_port}/index.html')
     m.click('#menu'); m.click('#syncBtn'); m.fill('.center input',link); m.get_by_text('Use link').click()
-    m.get_by_text('Synced 3 chats and 2 projects from 2 account(s)').wait_for()
-    m.reload(); assert m.evaluate('chats.length')==3 and m.evaluate('accounts.length')==2
+    m.get_by_text('Synced 4 chats and 3 projects from 2 account(s)').wait_for()
+    m.reload(); assert m.evaluate('chats.length')==4 and m.evaluate('accounts.length')==2
     assert srv.stdout.readline().strip()==b'sent'; srv.wait(5)
     web.shutdown(); ph.close()
     assert not errors, errors

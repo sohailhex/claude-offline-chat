@@ -58,3 +58,6 @@ mark{background:#ffe27a;color:#000}
 .center input{width:100%;padding:8px;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 #accountBar{display:flex;gap:6px}
 #account{flex:1;min-width:0}
+.pick{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick input{margin-top:6px}
+.pick small{display:block;color:var(--muted)}

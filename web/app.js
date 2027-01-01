@@ -39,9 +39,23 @@ function toMessage(m) {
   for (const f of m.files || []) if (f.file_name) parts.push({ kind: 'file', text: f.file_name });
   return { who: m.sender === 'human' ? 'human' : 'assistant', at: m.created_at || '', parts };
 }
+// Claude's export does not say which project a chat is in. A chat that used the memory of a
+// project has "/projects/<id>/" in that tool call. Saving to it counts first, then reading.
+function guessProject(c) {
+  const saved = new Set(), read = new Set();
+  for (const m of c.chat_messages) for (const part of m.content || []) {
+    if (part.type !== 'tool_use' || !/memory_/.test(part.name || '')) continue;
+    for (const path of [].concat((part.input || {}).path || [])) {
+      const hit = /^\/projects\/([0-9a-f-]{36})\//i.exec(path);
+      if (hit) (/write|append|replace|delete/.test(part.name) ? saved : read).add(hit[1]);
+    }
+  }
+  const found = saved.size ? saved : read;
+  return found.size === 1 ? [...found][0] : null;
+}
 const toChat = c => ({
   id: c.uuid, name: c.name || 'Untitled chat', at: c.updated_at || c.created_at || '',
-  project: c.project_uuid || (c.project && c.project.uuid) || null,
+  project: c.project_uuid || (c.project && c.project.uuid) || guessProject(c),
   messages: c.chat_messages.map(toMessage)
 });
 const toProject = p => ({
@@ -136,7 +150,12 @@ async function importFiles(files) {
   try {
     const found = { chats: [], projects: [], accounts: new Map(), skipped: 0, seen: [], links: new Set() };
     for (const f of files) await readFile(f, found);
-    if (!found.chats.length && !found.projects.length) return explain(found);
+    if (!found.chats.length && !found.projects.length) {
+      if (!found.accounts.size) return explain(found);
+      await merge({ ...found, accounts: [...found.accounts.values()] });
+      selectAccount(account);
+      return toast('Account name updated.');
+    }
     await merge({ ...found, accounts: [...found.accounts.values()] });
     const ids = new Set([...found.chats, ...found.projects].map(x => x.account));
     selectAccount(ids.size === 1 ? [...ids][0] : '');
@@ -303,8 +322,9 @@ function render() {
     if (project.instructions) col.append(lazy('Project instructions', project.instructions));
     project.docs.forEach(d => col.append(lazy('File: ' + d.name, d.text)));
     const mine = chats.filter(c => c.project === project.id);
-    col.append(el('h2', { textContent: `Chats (${mine.length})` }));
-    if (!mine.length) col.append(el('p', { textContent: 'No chats here yet. Open a chat and choose this project at the top.' }));
+    col.append(el('h2', { textContent: `Chats (${mine.length})` }),
+      el('button', { className: 'primary', textContent: 'Add chats to this project', onclick: () => addChats(project) }));
+    if (!mine.length) col.append(el('p', { textContent: 'No chats here yet. Press “Add chats to this project”.' }));
     mine.forEach(c => col.append(card(c)));
     view.scrollTop = 0;
   } else if (visible(chats).length) {
@@ -313,6 +333,25 @@ function render() {
     col.append(el('div', { className: 'empty' }, el('h2', { textContent: 'Read your chats offline' }),
       el('p', { textContent: 'Press “Import export file” and choose the ZIP you downloaded from Claude.' })));
   }
+}
+function addChats(project) {
+  const others = chats.filter(c => c.account === project.account && c.project !== project.id)
+    .sort((a, b) => !!a.project - !!b.project);
+  const picked = new Set();
+  const list = el('div', {}, ...others.map(c => {
+    const box = el('input', { type: 'checkbox', onchange: () => box.checked ? picked.add(c) : picked.delete(c) });
+    const inside = projects.find(p => p.id === c.project);
+    return el('label', { className: 'pick' }, box, el('span', {}, c.name,
+      el('small', { textContent: [day(c.at), inside && 'now in ' + inside.name].filter(Boolean).join(' · ') })));
+  }));
+  const done = el('button', { className: 'primary', textContent: 'Add selected', onclick: async () => {
+    for (const c of picked) { c.project = project.id; c.moved = true; }
+    await save('chats', [...picked]);
+    sidebar(); render(); toast(`${picked.size} chats added.`);
+  } });
+  $('#view').replaceChildren(el('div', { className: 'col' }, el('h2', { textContent: 'Add chats to ' + project.name }),
+    done, ' ', el('button', { textContent: 'Cancel', onclick: render }), list));
+  $('#view').scrollTop = 0;
 }
 const card = c => el('button', { className: 'card', onclick: () => show({ type: 'chat', id: c.id }) },
   c.name, el('small', { textContent: [tag(c), day(c.at), `${c.messages.length} messages`].filter(Boolean).join(' · ') }));

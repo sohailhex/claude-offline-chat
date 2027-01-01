@@ -12,6 +12,11 @@ Export from each account and import every ZIP (one by one or together). Chats an
 are kept apart by account. Use the list above the search box to switch, and the pencil
 button to give an account your own name. Import as many accounts as you like.
 
+## Projects
+Claude's export does not say which project each chat belongs to. Chat Shelf works it out
+for chats that used their project's memory. For the others, open a project and press
+"Add chats to this project". Import all the ZIP files together.
+
 ## Sync to phone (one time)
 1. Import your export in the Windows app.
 2. Connect the phone and computer to the same Wi-Fi.
