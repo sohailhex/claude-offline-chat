@@ -1,6 +1,6 @@
 {
   "name": "chat-shelf",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Offline reader for your exported Claude chats",
   "author": "Sohail",
   "main": "electron/main.js",
@@ -31,8 +31,13 @@
       "output": "release"
     },
     "win": {
-      "target": "zip",
+      "target": "nsis",
       "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Chat-Shelf-Setup-${version}.exe"
     }
   },
   "dependencies": {

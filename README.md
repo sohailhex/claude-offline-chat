@@ -25,10 +25,14 @@ The chats are saved in the phone's own database and work offline. The data is en
 with a key inside the QR code. The code works once and expires after 5 minutes.
 To get newer chats, import on the computer and sync again.
 
-## Downloads (built by GitHub)
-Open the Actions tab, open the latest "Build apps" run, and download `chat-shelf-windows`
-and `chat-shelf-android` (you must be signed in to GitHub). Unzip and install `app-debug.apk`.
-Each new debug build has a new signature, so uninstall the old app first, then sync again.
+## Downloads
+Open the **Releases** page and download `Chat-Shelf-Setup-<version>.exe` (Windows) or
+`Chat-Shelf.apk` (Android). The apps are not signed with a paid certificate: on Windows choose
+More info > Run anyway. On Android, uninstall the old app before installing a new build,
+then sync again.
+
+To make a new release, push a tag such as `v1.2`, or run Actions > Build apps > Run workflow
+and type the tag.
 
 ## Run from source
 `npm ci` then `npm start`. Test: `npm test` (needs Python Playwright).
