@@ -7,10 +7,6 @@ Offline reader for your exported Claude chats. It is not made by or connected to
 3. In Chat Shelf press "Import export file". Do not unzip it first.
 If you get several ZIP files, select them all. To update, export and import again.
 
-## Windows
-Unzip `Chat Shelf-1.0.0-win.zip` and run `Chat Shelf.exe`. The app is not signed, so Windows
-may show a warning: More info > Run anyway.
-
 ## More than one account
 Export from each account and import every ZIP (one by one or together). Chats and projects
 are kept apart by account. Use the list above the search box to switch, and the pencil
