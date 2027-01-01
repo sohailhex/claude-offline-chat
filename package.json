@@ -1,6 +1,6 @@
 {
   "name": "chat-shelf",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Offline reader for your exported Claude chats",
   "author": "Sohail",
   "main": "electron/main.js",

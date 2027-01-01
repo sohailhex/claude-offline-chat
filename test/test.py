@@ -36,6 +36,11 @@ with sync_playwright() as p:
     g.set_input_files('#file',[str(root/'test'/'sample.zip'),str(root/'test'/'sample2.zip')]); g.get_by_text('from 2 accounts').wait_for()
     assert g.evaluate('chats.length')==3 and g.evaluate('accounts.length')==2
     g.screenshot(path=str(root/'release'/'accounts.png'))
+    (root/'release'/'manifest.json').write_text(json.dumps({'files':[{'url':'https://example.com/a.zip'}]}))
+    g.set_input_files('#file',str(root/'release'/'manifest.json')); g.get_by_text('Download file 1').wait_for()
+    (root/'release'/'other.json').write_text(json.dumps({'foo':'secret text'}))
+    g.set_input_files('#file',str(root/'release'/'other.json')); g.get_by_text('other.json: foo').wait_for()
+    assert g.get_by_text('secret text').count()==0
     data=io.BytesIO()
     with zipfile.ZipFile(data,'w') as z: z.writestr('data.json',json.dumps({'chats':g.evaluate('chats'),'projects':g.evaluate('projects'),'accounts':g.evaluate('accounts')}))
     srv=subprocess.Popen(['node',str(root/'test'/'sync_server.js')],stdin=subprocess.PIPE,stdout=subprocess.PIPE)

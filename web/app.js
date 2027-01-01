@@ -57,15 +57,44 @@ function classify(data, found) {
     else if ('email_address' in item) found.users.push(item);
   }
 }
+// Notes what a file holds (names only, never chat text) and any download links in it.
+function describe(data, name, result) {
+  const first = Array.isArray(data) ? data[0] : data;
+  const keys = first && typeof first === 'object' ? Object.keys(first).slice(0, 12).join(', ') : typeof first;
+  result.seen.push(`${name}: ${keys || 'empty'}`);
+  if (!/manifest[^/]*\.json$/i.test(name)) return;
+  const walk = v => {
+    if (typeof v === 'string') { if (/^https:\/\//i.test(v)) result.links.add(v); }
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  walk(data);
+}
+function explain(found) {
+  toast('No chats found. See the help on screen.');
+  const col = panel('Import help');
+  if (found.links.size) {
+    col.append(el('p', { textContent: 'This file is only a list of download links, not your chats. Sign in to the same Claude account in your browser, then open each link and let it finish downloading. Import the downloaded ZIP files here. A link may work only once and expires 24 hours after it was made.' }),
+      ...[...found.links].map((url, i) => el('p', {}, el('a', { href: url, target: '_blank', rel: 'noreferrer', textContent: 'Download file ' + (i + 1) }))));
+  } else {
+    col.append(el('p', { textContent: 'Choose the ZIP file from Claude, without unzipping it. If you did that, send a screenshot of this list. It shows field names only, not your chat text.' }),
+      el('pre', { textContent: found.seen.slice(0, 30).join('\n') || 'No JSON files could be read.' }));
+  }
+}
 // One export file belongs to one account, so each file is read separately.
 async function readFile(f, result) {
   const found = { chats: [], projects: [], users: [] };
-  const parse = text => { try { classify(JSON.parse(text), found); } catch (e) { console.warn(e); result.skipped++; } };
+  const parse = (text, name) => {
+    try {
+      const data = JSON.parse(text);
+      classify(data, found);
+      describe(data, name, result);
+    } catch (e) { console.warn(e); result.skipped++; }
+  };
   if (/\.zip$/i.test(f.name)) {
     const zip = await JSZip.loadAsync(await f.arrayBuffer());
     for (const entry of Object.values(zip.files))
-      if (!entry.dir && /\.json$/i.test(entry.name)) parse(await entry.async('string'));
-  } else parse(await f.text());
+      if (!entry.dir && /\.json$/i.test(entry.name)) parse(await entry.async('string'), entry.name);
+  } else parse(await f.text(), f.name);
 
   for (const u of found.users)
     result.accounts.set(u.uuid, { id: u.uuid, name: u.email_address || u.full_name || '' });
@@ -105,9 +134,9 @@ async function merge(data) {
 async function importFiles(files) {
   toast('Importing…', true);
   try {
-    const found = { chats: [], projects: [], accounts: new Map(), skipped: 0 };
+    const found = { chats: [], projects: [], accounts: new Map(), skipped: 0, seen: [], links: new Set() };
     for (const f of files) await readFile(f, found);
-    if (!found.chats.length && !found.projects.length) return toast('No chats or projects found in this file.');
+    if (!found.chats.length && !found.projects.length) return explain(found);
     await merge({ ...found, accounts: [...found.accounts.values()] });
     const ids = new Set([...found.chats, ...found.projects].map(x => x.account));
     selectAccount(ids.size === 1 ? [...ids][0] : '');
